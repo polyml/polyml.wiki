@@ -18,7 +18,7 @@ ML code can extract the length of a cell using [`RunCall.memoryCellLength`](../B
 
 The flags byte in the length word contains information about the data in the cell.
 
-Perhaps the most important bit is the *mutable* bit (0x40).  This is set in cells that contain [mutable](Mutable data.md) data.  To some extent the remaining bits are interpreted differently depending on whether or not this bit is set.
+Perhaps the most important bit is the *mutable* bit (0x40).  This is set in cells that contain [mutable](MutableData.md) data.  To some extent the remaining bits are interpreted differently depending on whether or not this bit is set.
 
 The two lower order bits are used together to indicate the type of data held in the cell.
 
