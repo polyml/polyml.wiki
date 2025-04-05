@@ -10,7 +10,7 @@ Note that the address of a cell always points at the first data word of the cell
 
 When ML code is executing the data in the length word always follows a standard format.   During certain run-time operations, such as garbage-collection, the length word can be used for other purposes, as detailed below, but the format will be restored in any cells that are visible to the ML code before ML execution is resumed.
 
-The length word contains the number of data words in the low order 3 bytes on 32-bit platforms and the [compact 32 bit](Internals/Compact32Bit.md) version or the low order 7 bytes on 64-bit platforms. This determines the maximum size of a cell. The high order byte contains flag bits which indicate the kind of value that the cell contains.
+The length word contains the number of data words in the low order 3 bytes on 32-bit platforms and the [[compact 32 bit|Compact32Bit]] version or the low order 7 bytes on 64-bit platforms. This determines the maximum size of a cell. The high order byte contains flag bits which indicate the kind of value that the cell contains.
 
 ML code can extract the length of a cell using [`RunCall.memoryCellLength`](../Basis/Runcall.md) and the flags byte using `RunCall.memoryCellFlags`.
 
@@ -18,17 +18,17 @@ ML code can extract the length of a cell using [`RunCall.memoryCellLength`](../B
 
 The flags byte in the length word contains information about the data in the cell.
 
-Perhaps the most important bit is the *mutable* bit (0x40).  This is set in cells that contain [mutable](Internals/MutableData) data.  To some extent the remaining bits are interpreted differently depending on whether or not this bit is set.
+Perhaps the most important bit is the *mutable* bit (0x40).  This is set in cells that contain [[mutable|MutableData]] data.  To some extent the remaining bits are interpreted differently depending on whether or not this bit is set.
 
 The two lower order bits are used together to indicate the type of data held in the cell.
 
-Zero (00) in these bits indicates *word* data.  Each word of such a cell is a valid ML [value](Internals/Value) i.e. a tagged integer or an address.  Immutable word data cells are usually by far the most common since they are used for list cells and tuples.  Mutable word data cells are used for refs and arrays.
+Zero (00) in these bits indicates *word* data.  Each word of such a cell is a valid ML [[value|Value]] i.e. a tagged integer or an address.  Immutable word data cells are usually by far the most common since they are used for list cells and tuples.  Mutable word data cells are used for refs and arrays.
 
 One (01) indicates that the cell contains *byte* data.  The contents of such a cell is ignored by the garbage-collector.  Immutable byte data cells are used for strings and also for long-format arbitrary precision values.  Mutable byte data is used for Word8Array.array values and also for volatile values in the foreign function interface.
 
 Two (10) is used for code cells.  These were previously held in the heap alongside other data but these cells are now treated specially and kept in a separate code area.
 
-Three (11) is used for closures in [Compact 32 bit](Internals/Compact32Bit) mode.  The first word of a closure is the address of the code of a function.  In native code mode a code address is the same size as any other address and closures are simply word cells.  However in compact 32 bit mode a code address is 64-bits while other values are 32-bits so closure cells have to be marked specially. Closures are usually immutable however the code to create mutually-recursive functions can sometimes create a closure that is initially mutable.  The cell is then made immutable by clearing the mutable bit when the declaration is complete.
+Three (11) is used for closures in [[Compact 32 bit|Compact32Bit]] mode.  The first word of a closure is the address of the code of a function.  In native code mode a code address is the same size as any other address and closures are simply word cells.  However in compact 32 bit mode a code address is 64-bits while other values are 32-bits so closure cells have to be marked specially. Closures are usually immutable however the code to create mutually-recursive functions can sometimes create a closure that is initially mutable.  The cell is then made immutable by clearing the mutable bit when the declaration is complete.
 
 The *no-overwrite* bit (0x08) is only used in mutable cells.  It indicates that the save-state operation should treat the cell specially.  Normally when a saved state is loaded the mutable values in the parent are overwritten by values in the child.  This bit indicates that this should not happen for these cells.  It is used for mutable values associated with input-output streams and also for mutexes and condition variables.  This ensures that loading a saved state does not modify TextIO.stdIn or TextIO.stdout or lock or unlock a mutex.
 
