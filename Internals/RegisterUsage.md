@@ -7,7 +7,7 @@ Compiled ML code cannot call directly to code written in other languages nor can
 eax: First argument to function.  Result of function call.
 ebx: Second argument to function.
 edx: Closure pointer in call.
-ebp: Points to memory used for extra registers
+ebp: Points to [[AssemblyArgs|TaskData#AssemblyArgs]] structure within the [[TaskData|TaskData]] object
 esp: Stack pointer.
 
 ecx, esi and edi are general registers
@@ -15,12 +15,12 @@ ecx, esi and edi are general registers
 ### X86/64
 
 rax:  First argument to function.  Result of function call.
-rbx:  Second argument to function in native 64-bit; Heap base in [Compact 32-bit](Compact32Bit.md) mode.
+rbx:  Second argument to function in native 64-bit; Heap base in [[Compact 32 bit|Compact32Bit]]mode.
 
 rsi: Second argument to function in compact 32-bit; general register in native mode.
 rcx:  General register
 rdx:  Closure pointer in call.
-rbp:  Points to memory used for extra registers
+rbp:  Points to [[AssemblyArgs|TaskData#AssemblyArgs]] structure within the [[TaskData|TaskData]] object
 rsp:  Stack pointer.
 r8:   Third argument to function
 r9:   Fourth argument to function
@@ -49,7 +49,7 @@ X24       Non-volatile (C).  Scratch register (ML).  Heap base in compact 32-bit
 
 X25       ML Heap limit pointer
 
-X26       ML assembly interface pointer.  Non-volatile (C).
+X26       Points to [[AssemblyArgs|TaskData#AssemblyArgs]] structure within the [[TaskData|TaskData]] object.  Non-volatile (C).
 
 X27       ML Heap allocation pointer.  Non-volatile (C).
 
