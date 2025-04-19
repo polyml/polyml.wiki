@@ -2,7 +2,7 @@
 
 Traps are a way in which the ML code may call into the run-time system and are only used in very special circumstances.
 
-The normal entry from ML to the run-time system is by way of the `PolyXYZ` function entries.  These use C calling conventions.  The [[RunCall.rtsXYZ|Basis/RunCall]] functions create interface functions that allow ML code to call with the C conventions.  This requires the arguments to be in specific registers and typically do not preserve register values across the call.
+The normal entry from ML to the run-time system is by way of the `PolyXYZ` function entries.  These use C calling conventions.  The [RunCall.rtsXYZ]|(Basis/RunCall) functions create interface functions that allow ML code to call with the C conventions.  This requires the arguments to be in specific registers and typically do not preserve register values across the call.
 
 This calling mechanism is not always suitable and instead a different mechanism, a *trap,* is used.
 
