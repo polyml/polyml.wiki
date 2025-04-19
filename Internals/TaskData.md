@@ -9,5 +9,3 @@ TaskData objects are not directly allocated.  Instead there are sub-classes for 
 For both the X86 and ARM64 versions the sub-class object contains a C struct defined in both cases as `AssemblyArgs`.   When a thread is executing ML-code one of the machine registers, ebp/rbp on the X86 or X26 on the ARM64, points to this area.  
 
 The format of this area is bound into the code-generator for the architecture.  It contains a register save area and also the addresses of entry points in the assembly code that are used when entering [[trap functions|Trap]].
-
-

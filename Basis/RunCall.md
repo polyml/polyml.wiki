@@ -62,3 +62,7 @@ structure RunCall:
 The RunCall structure is created during the [initialisation phase](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/mlsource/MLCompiler/INITIALISE_.ML#L298) before compiler begins to compile the basis library.  It consists of an assortment of functions and exceptions that are needed within the basis library itself.
 
 The functions in it are not suitable for user-level programming and unless they are used with care it is easy to crash Poly/ML.
+
+The rtsCall functions all **compile** interface functions that call into the run-time system.  The first argument is the name of the function.  All run-time system functions begin with `Poly.`  It is important to note that the application of, say `RunCall.rtsCallFull0 "PolyTimingGetNow",` is an expensive operation that creates the interface function.  Calling the resulting function is much cheaper.
+
+There are two forms of the rtsCall functions.  Full calls are used when the run-time system may allocate memory or raise an ML exception.  In this case the interface function passes the thread identifier as an extra argument to the C run-time function.  This always appears as the first argument in the call.  Fast calls are used when this is not required.  
