@@ -30,7 +30,7 @@ When ML code is executing the data in the length word always follows a standard 
 
 The length word contains the number of data words in the low order 3 bytes on 32-bit platforms and the [[compact 32 bit|Compact32Bit]] version or the low order 7 bytes on 64-bit platforms. This determines the maximum size of a cell. The high order byte contains flag bits which indicate the kind of value that the cell contains.
 
-ML code can extract the length of a cell using `[[RunCall.memoryCellLength|Runcall]]` and the flags byte using `RunCall.memoryCellFlags`.
+ML code can extract the length of a cell using [`RunCall.memoryCellLength`](RunCall) and the flags byte using `RunCall.memoryCellFlags`.
 
 #### Flags byte
 
