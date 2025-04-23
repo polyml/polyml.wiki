@@ -4,14 +4,15 @@ Most of the Poly/ML system is written in Standard ML but there are some parts wh
 
 The run-time system is needed for two purposes.  One case is for storage management such as garbage-collection.  The other case is to provide an interface to the operating system such as file access.
 
+The run-time system is put together as a sharable library in the libpolyml directory.  There is one exception, polystub.c, which is found in libpolymain.
+
 ##### General definitions and support
 
-globals.h
-[rtsentry.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rtsentry.cpp#L1) and [rtsentry.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rtsentry.h#L1) contain functions to support run-time system calls from ML.  All these functions are declared as external and will be found by the linker.  However when an external reference is first created or if a reference is read in, such as from a saved state, the external references have to be found explicitly.  In Windows external references are defined as `__declspec(dllexport)`.  This can cause problems with the code browser in Visual C++ and the entry in [cpp.hint](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/cpp.hint#L1) is intended to avoid this.
+[globals.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/globals.h#L1) contains definitions of the fundamental types used in the run-time system particularly the PolyWord and PolyObject classes.
 
-rts_module.cpp
-rts_module.h
+[rtsentry.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rtsentry.cpp#L1) and [rtsentry.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rtsentry.h#L1) contain functions to support run-time system calls from ML, in particular a global table that allows the address of an entry point to the run-time system call to be found from its name.  Each run-time function call is declared as external and when an object file containing ML code is linked with the run-time system as a library the linker will make the connections.  However when an external reference is first created or if a reference is read in, such as from a saved state, the external references have to be found explicitly.  In Windows external references are defined as `__declspec(dllexport)`.  This can cause problems with the code browser in Visual C++ and the entry in [cpp.hint](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/cpp.hint#L1) is intended to avoid this.
 
+Some sections of the run-time system need to maintain pointers to ML data structures and these must be treated as roots for the garbage collector. [rts_module.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rts_module.cpp#L1) and [rts_module.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/rts_module.h#L1) define the RtsModule class and associated functions that support that. 
 
 [run_time.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/run_time.cpp#L1) and [run_time.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/run_time.h#L1) provide support functions for the rest of the run-time system, in particular for raising ML exceptions.  When an ML exception is raised a C++ exception is thrown. [noreturn.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/noreturn.h#L1) defines the `NORETURNFN` macro that indicates that a function raises a C++ exception rather than returning normally.
 
@@ -19,7 +20,7 @@ save_vec.cpp
 save_vec.h
 scanaddrs.cpp
 scanaddrs.h
-sys.h
+[sys.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/sys.h#L1) contains exception identifiers for exceptions that can be raised within the run-time system.  In older versions of the Poly/ML system this contained a much wider range of definitions.
 diagnostics.cpp
 diagnostics.h
 
@@ -106,15 +107,14 @@ network.h
 
 ##### Basis Library Support
 
-os_specific.h
-unix_specific.cpp
-windows_specific.cpp
 process_env.cpp
 process_env.h
 timing.cpp
 timing.h
-errors.cpp
-errors.h
+[errors.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.cpp#L1) and [errors.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.h#L1) contain tables of system error codes and their string names.  These are used internally within the run-time system for some error messages and also  for the `OS` basis library structure.
+
+
+A few structures in the basis library apply only to certain operating systems.  The [os_specific.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/os_specific.h#L1) header is used together with [unix_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/unix_specific.cpp#L1) on Unix systems and [indows_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/windows_specific.cpp#L1) on Windows.
 
 ##### Object file Creation and State Saving
 
