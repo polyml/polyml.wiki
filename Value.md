@@ -30,7 +30,7 @@ When ML code is executing the data in the length word always follows a standard 
 
 The length word contains the number of data words in the low order 3 bytes on 32-bit platforms and the [[compact 32 bit|Compact32Bit]] version or the low order 7 bytes on 64-bit platforms. This determines the maximum size of a cell. The high order byte contains flag bits which indicate the kind of value that the cell contains.
 
-ML code can extract the length of a cell using [[`RunCall.memoryCellLength`|Runcall]] and the flags byte using `RunCall.memoryCellFlags`.
+ML code can extract the length of a cell using `[[RunCall.memoryCellLength|Runcall]]` and the flags byte using `RunCall.memoryCellFlags`.
 
 #### Flags byte
 
@@ -62,7 +62,7 @@ The *no-overwrite* bit (0x08) is only used in mutable cells. It indicates that t
 
 The *negative* or *profile* bit (0x10) is interpreted differently for byte data and word data. For byte data it is used as a sign bit for long-format arbitrary precision values and is set on negative values. For word data and closures it indicates that the cell contains the address of the allocating function and is used when profiling allocations.
 
-The *weak* bit is set only on mutable cells, although see below for how it is used temporarily on immutable data. The interpretation is different according to whether the cell is used for byte data or word data. When this bit is set on a word data mutable cell the cell will have been created by `Weak.weak` or `Weak.weakArray.` Such a cell can be changed by the garbage collector to indicate that the related value is no longer reachable. For byte data this is used for external references and volatile values. A volatile value contains the address of C-language data which is only valid in the current session. The contents are always cleared to zero when the cell is loaded from an executable or a saved state.
+The *weak* bit (0x20) is set only on mutable cells, although see below for how it is used temporarily on immutable data. The interpretation is different according to whether the cell is used for byte data or word data. When this bit is set on a word data mutable cell the cell will have been created by `Weak.weak` or `Weak.weakArray.` Such a cell can be changed by the garbage collector to indicate that the related value is no longer reachable. For byte data this is used for external references and volatile values. A volatile value contains the address of C-language data which is only valid in the current session. The contents are always cleared to zero when the cell is loaded from an executable or a saved state.
 
 #### Special use of the length word
 
