@@ -51,22 +51,25 @@ heapsizing.h
 
 ##### Garbage collection
 
-gc.cpp
-gc.h
-quick_gc.cpp
-gc_mark_phase.cpp
-gc_check_weak_ref.cpp
-gc_copy_phase.cpp
-gc_share_phase.cpp
-gc_update_phase.cpp 
-gctaskfarm.cpp
-gctaskfarm.h
-gc_progress.cpp
-gc_progress.h
-bitmap.cpp
-bitmap.h
-check_objects.cpp
-check_objects.h
+The garbage collector manages the heap by periodically clearing out cells that are no longer reachable.  The remaining cells are compacted are their addresses updated.  Although the garbage collector itself is multi-threaded it requires all the threads running ML or other parts of the run-time system to first be suspended.
+
+The overall top-level of the garbage collector is in [gc.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc.cpp#L1) and [gc.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc.h#L1).
+
+[quick_gc.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/quick_gc.cpp#L1) is the minor garbage collector.  This is run whenever the heap is full and copies reachable cells from allocation areas into longer-term areas.  Mutable and immutable cells are copied to separate areas.  Mutable cells in these areas are scanned during subsequent minor collections but space in these areas is not recovered by subsequent minor collections.
+
+Over time more and more space is used by these target areas and a full garbage collection is required.  This is a *mark-sweep* collector and runs as several phases.
+
+The first phase involves marking all reachable data and the code for this is found in [gc_mark_phase.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_mark_phase.cpp#L1).  This phase first sets the mark bit in the length word of reachable cells and then converts this into a bit map using code in [bitmap.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/bitmap.cpp#L1) and [bitmap.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/bitmap.h#L1). 
+
+After this there is a phase that checks for *weak* references, [gc_check_weak_ref.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_check_weak_ref.cpp#L1). 
+
+The next phase involves compacting the memory by copying live cells into memory that was occupied by unreachable cells: [gc_copy_phase.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_copy_phase.cpp#L1).  Finally the addresses of cells that have been moved are updated to point to their new locations: [gc_update_phase.cpp.](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_update_phase.cpp#L1)
+
+If memory is extremely short the garbage collector runs a *sharing pass*,  [gc_share_phase.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_share_phase.cpp#L1), before the mark phase.  This attempts to recover space by merging cells that contain the same data, in a similar way to `PolyML.shareCommonData`.   This is very expensive and avoided if possible.
+
+There are several support modules for the garbage collector.  Each phase of the collector is multi-threaded although phases do not overlap.  Support for this is in [gctaskfarm.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gctaskfarm.cpp#L1) and [gctaskfarm.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gctaskfarm.h).   Information about the progress of the collection is made available to other processes through code in [gc_progress.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_progress.cpp#L1) and [gc_progress.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/gc_progress.h#L1).  Because all ML threads are suspended during garbage collection this information is not available to the current process.  
+
+Debugging the garbage collector is often difficult because problems can occur at some point after the garbage collection has completed and when normal ML execution has resumed.  It is possible to enable extra checking, in [check_objects.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/check_objects.cpp#L1) and [check_objects.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/check_objects.h#L1) by means of command line options.
 
 ##### Architecture-specific
 
@@ -112,7 +115,6 @@ process_env.h
 timing.cpp
 timing.h
 [errors.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.cpp#L1) and [errors.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.h#L1) contain tables of system error codes and their string names.  These are used internally within the run-time system for some error messages and also  for the `OS` basis library structure.
-
 
 A few structures in the basis library apply only to certain operating systems.  The [os_specific.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/os_specific.h#L1) header is used together with [unix_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/unix_specific.cpp#L1) on Unix systems and [indows_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/windows_specific.cpp#L1) on Windows.
 
