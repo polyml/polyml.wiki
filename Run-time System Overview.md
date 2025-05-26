@@ -88,10 +88,9 @@ int_opcodes.h
 
 ##### Concurrency
 
-processes.cpp
-processes.h
-locking.cpp
-locking.h
+Concurrency is mainly dealt with by [processes.cpp](https://github.com/polyml/polyml/blob/ddc2ebf8d1eeba4143e915d863074d6b442cae3a/libpolyml/processes.cpp#L1) and [processes.h](https://github.com/polyml/polyml/blob/ddc2ebf8d1eeba4143e915d863074d6b442cae3a/libpolyml/processes.h#L1). On Unix-like systems this is through the `pthreads `library whereas on Windows system library calls are used.  
+
+[locking.cpp](https://github.com/polyml/polyml/blob/ddc2ebf8d1eeba4143e915d863074d6b442cae3a/libpolyml/locking.cpp#L1) and [locking.h](https://github.com/polyml/polyml/blob/ddc2ebf8d1eeba4143e915d863074d6b442cae3a/libpolyml/locking.h#L1) contain definitions of mutexes and condition variables that are used internally in the rest of the run-time system.  They were originally written before the wide-spread availability of suitable standard C++ libraries for concurrency and it may well be worth replacing the code with these.
 
 ##### Arithmetic
 
@@ -101,12 +100,13 @@ locking.h
 
 ##### Input-output and Networking
 
-basicio.h
-basicio.cpp
-winbasicio.cpp
-io_internal.h
-network.cpp
-network.h
+Input-output and file-handling are fundamentally different in Windows and Unix-like systems and there are separate implementations of the run-time support.  These hide the differences enabling the ML code to work in largely the same way on both platforms. There is a common header [basicio.h](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/basicio.h#L1) but the implementation for Posix is found in [basicio.cpp](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/basicio.cpp#L1) while support for Windows is in [winbasicio.cpp](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/winbasicio.cpp#L1).  There are some definitions in [io_internal.h](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/io_internal.h#L1) that are used in the input-output system and also other parts of the run-time system.
+
+On Windows the functions that operate on file-names use the wide-character versions of the system calls to allow non-ASCII file names to be used.
+
+One aspect of the implementation of the I/O system is that it is still implemented using a dispatch function.  This is a relic of a restriction that used to apply to run-time system calls.  Instead of having separate run-time system calls to handle different cases there is a single dispatch function, `PolyBasicIOGeneral` which takes an integer argument that specifies the particular operation.  The use of dispatch functions no longer applies this code may be rewritten in the future as has been done in other modules.
+
+Support for network communications is very similar in Windows and Unix and the implementation is in [network.cpp](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/network.cpp#L1) and [network.h](https://github.com/polyml/polyml/blob/a84a640e645f77c9160672696a796d805858914d/libpolyml/network.h#L1). Support for IPV6 has been added as an extension.
 
 ##### Basis Library Support
 
@@ -116,7 +116,7 @@ timing.cpp
 timing.h
 [errors.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.cpp#L1) and [errors.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/errors.h#L1) contain tables of system error codes and their string names.  These are used internally within the run-time system for some error messages and also  for the `OS` basis library structure.
 
-A few structures in the basis library apply only to certain operating systems.  The [os_specific.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/os_specific.h#L1) header is used together with [unix_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/unix_specific.cpp#L1) on Unix systems and [indows_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/windows_specific.cpp#L1) on Windows.
+A few structures in the basis library apply only to certain operating systems.  The [os_specific.h](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/os_specific.h#L1) header is used together with [unix_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/unix_specific.cpp#L1) on Unix systems and [windows_specific.cpp](https://github.com/polyml/polyml/blob/e266a93fe8fe62c1121353560110727770ca7660/libpolyml/windows_specific.cpp#L1) on Windows.
 
 ##### Object file Creation and State Saving
 
