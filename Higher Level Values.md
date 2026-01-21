@@ -1,6 +1,6 @@
 # Higher Level Values
 
-This section describes how higher-level values are implemented using the [low-level values](Value.md). 
+This section describes how higher-level values are implemented using the [[low-level values|Value]]. 
 
 ### Integers
 
@@ -49,5 +49,3 @@ There are some special implementations of monotype vectors and arrays.
 `Word8Array.array` values are implemented using cells containing the byte data along with a separate length value.
 
 `BoolVector.vector` and `BoolArray.array` are implemented as bit vectors and arrays with the data in byte cells.
-
-
