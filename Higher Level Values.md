@@ -26,10 +26,28 @@ Strings are implemented as cells containing byte data. The first word of the cel
 
 Characters, the `char` type, are implemented as tagged values.
 
+`CharVector.vector` is another interface to strings that uses the same implementation.
+
 ### Floating point
 
 Poly/ML supports two floating point values.  Values of type `Real.real` are IEEE 64-bit double precision values.  They are always implemented as cells of byte data.
 
 Values of type `Real32.real` are 32-bit single-precision values.  The implementation differs depending on the platform.  On native 64-bit platforms they are implemented as tagged values.  The value itself is held in the high-order 32-bits.  On other platforms they are stored as cells of byte data in a similar way to values of type `Real.real`.
+
+### Tuples and Records
+
+Tuples and records are implemented as cells of multiple words, except in the special case of records with a single field which are implemented as the value of the field alone.  The order of the fields in memory follows the sequence of the fields in a tuple.  In a record the fields are in alphabetical order except that shorter names always precede longer ones.  The reason for this is that ML defines that records and tuples are interchangeable and that the fields of a tuple can be accessed either by a tuple pattern or by a record selector.
+
+### Vectors and Arrays
+
+Polymorphic vectors and arrays are generally implemented as cells of multiple words.  The length word of the cell is used for the length of the vector or array.
+
+There are some special implementations of monotype vectors and arrays.
+
+ `Word8Vector.vector` values are implemented as strings.  This simplifies the conversion operations in the `Byte` structure which typically just require a type cast.  It also means that run-time IO operations that handle Word8Vector.vector values can use the string operations in the run-time system.
+
+`Word8Array.array` values are implemented using cells containing the byte data along with a separate length value.
+
+`BoolVector.vector` and `BoolArray.array` are implemented as bit vectors and arrays with the data in byte cells.
 
 
