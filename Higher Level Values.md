@@ -36,7 +36,9 @@ Values of type `Real32.real` are 32-bit single-precision values.  The implementa
 
 ### Tuples and Records
 
-Tuples and records are implemented as cells of multiple words, except in the special case of records with a single field which are implemented as the value of the field alone.  The order of the fields in memory follows the sequence of the fields in a tuple.  In a record the fields are in alphabetical order except that shorter names always precede longer ones.  The reason for this is that ML defines that records and tuples are interchangeable and that the fields of a tuple can be accessed either by a tuple pattern or by a record selector.
+Tuples and records are implemented as cells of multiple words, except in the special case of records with a single field which are implemented as the value of the field alone.  The empty record, `{}`, represents the value of type `unit` and is represented by a tagged zero. 
+
+The order of the fields in memory follows the sequence of the fields in a tuple.  In a record the fields are in alphabetical order except that shorter names always precede longer ones.  The reason for this is that ML defines that records and tuples are interchangeable and that the fields of a tuple can be accessed either by a tuple pattern or by a record selector.  The fields `#0` to `#9` must be before `#10`.
 
 ### Vectors and Arrays
 
@@ -44,7 +46,7 @@ Polymorphic vectors and arrays are generally implemented as cells of multiple wo
 
 There are some special implementations of monotype vectors and arrays.
 
- `Word8Vector.vector` values are implemented as strings.  This simplifies the conversion operations in the `Byte` structure which typically just require a type cast.  It also means that run-time IO operations that handle Word8Vector.vector values can use the string operations in the run-time system.
+ `Word8Vector.vector` values are implemented as strings.  This simplifies the conversion operations in the `Byte` structure which typically just require a type cast.  It also means that run-time IO operations that handle `Word8Vector.vector` values can use the string operations in the run-time system.
 
 `Word8Array.array` values are implemented using cells containing the byte data along with a separate length value.
 
