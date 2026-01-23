@@ -73,18 +73,15 @@ Debugging the garbage collector is often difficult because problems can occur at
 
 ##### Architecture-specific
 
-machine_dep.h
-x86_dep.cpp
-x86assembly_gas32.S
-x86assembly_gas64.S
-x86assembly_masm32.S
-x86assembly_masm64.S
-arm64.cpp
-arm64assembly.S
-bytecode.cpp
-bytecode.h
-interpreter.cpp
-int_opcodes.h
+The run-time system is written in C++ and largely independent of the architecture.  However some of the code has to provide an interface between ML and the rest of the run-time system and this requires some code that is specific to the architecture.
+
+The interface to this is defined in [machine_dep.h](https://github.com/polyml/polyml/blob/master/libpolyml/machine_dep.h).  This interface is implemented by code for the X86 ([x86_dep.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/x86_dep.cpp)), the ARM64 ([arm64.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/arm64.cpp)) and for the byte-code interpreted version ([interpreter.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/interpreter.cpp)).
+
+For the ARM64 there is also a small piece of assembly code in [arm64assembly.S](https://github.com/polyml/polyml/blob/master/libpolyml/arm64assembly.S).
+
+For the X86 the assembly code is implemented in separate files for the 32-bit and 64-bit machines.  A further division is needed because the syntax of assembly code is different on Windows and Unix-like systems.  On Windows the MASM assembler used whereas on Unix it is usually GAS.  These files are  [x86assembly_gas32.S](https://github.com/polyml/polyml/blob/master/libpolyml/x86assembly_gas32.S), [x86assembly_gas64.S](https://github.com/polyml/polyml/blob/master/libpolyml/x86assembly_gas64.S), [x86assembly_masm32.S](https://github.com/polyml/polyml/blob/master/libpolyml/x86assembly_masm32.S) and [x86assembly_masm64.S](https://github.com/polyml/polyml/blob/master/libpolyml/x86assembly_masm64.S).
+
+The byte-code interpreter itself is found in [bytecode.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/bytecode.cpp) and [bytecode.h](https://github.com/polyml/polyml/blob/master/libpolyml/bytecode.h) with symbolic definitions of the opcodes themselves in  [int_opcodes.h](https://github.com/polyml/polyml/blob/master/libpolyml/int_opcodes.h).   The byte code interpreter is actually included in the X86 and ARM64 versions of the run-time system since it is needed during the bootstrap process.
 
 ##### Concurrency
 
@@ -151,6 +148,6 @@ Poly/ML has a number of extensions that are not part of the standard language or
 
  [objsize.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/objsize.cpp) and [objsize.h](https://github.com/polyml/polyml/blob/master/libpolyml/objsize.h) implement the functions that return information about data structures.  These are `PolyML.objSize`, `PolyML.showSize` and `PolyML.objProfile`.
 
-The Standard Basis Library contains functions to send signals but no mechanism to handle them.  Poly/ML provides a [`Signal.signal`](https://www.polyml.org/documentation/Reference/Signal.xml) function to do this and the support for it is in [polyml/libpolyml/sighandler.cpp at master · polyml/polyml · GitHub](https://github.com/polyml/polyml/blob/master/libpolyml/sighandler.cpp) and [polyml/libpolyml/sighandler.h at master · polyml/polyml · GitHub](https://github.com/polyml/polyml/blob/master/libpolyml/sighandler.h) .
+The Standard Basis Library contains functions to send signals but no mechanism to handle them.  Poly/ML provides a [`Signal.signal`](https://www.polyml.org/documentation/Reference/Signal.xml) function to do this and the support for it is in [sighandler.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/sighandler.cpp) and [sighandler.h](https://github.com/polyml/polyml/blob/master/libpolyml/sighandler.h) .
 
 There is a mechanism to provide information about the run-time system through functions in the [`PolyML.Statistics`](https://www.polyml.org/documentation/Reference/PolyMLStatistics.html) structure.  This is implemented in [statistics.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/statistics.cpp) and  [statistics.h](https://github.com/polyml/polyml/blob/master/libpolyml/statistics.h).
