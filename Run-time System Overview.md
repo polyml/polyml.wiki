@@ -41,13 +41,15 @@ PolyControl.h
 
 ##### Memory Management
 
-memmgr.cpp
-memmgr.h
-osmem.h
-osmemunix.cpp
-osmemwin.cpp
-heapsizing.cpp
-heapsizing.h
+The main part of the memory management is handled by [memmgr.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/memmgr.cpp) and [memmgr.h](https://github.com/polyml/polyml/blob/master/libpolyml/memmgr.h.) There is a single object [`gMem`](https://github.com/polyml/polyml/blob/1aba63b4ecab3b888bec7d8a5318008ea9951d6d/libpolyml/memmgr.h#L489) that contains tables with pointers to the various memory segments that make up the heap. 
+
+Low-level memory allocation is handled by [osmem.h](https://github.com/polyml/polyml/blob/master/libpolyml/osmem.h) which defines an interface.  There are two different implementations, [osmemwin.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/osmemwin.cpp), for Windows and [osmemunix.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/osmemunix.cpp) for Linux, Mac/OS, BSD and similar. 
+
+Generally the memory management system requests pages from the operating system and allows the operating system to determine placement.  However there are some complications.  The [[compact 32 bit|Compact32Bit]] system requires the heap to lie within a region that can be indexed by a 32-bit number.  On this platform the low-level allocator reserves a contiguous space at the start and then creates pages at specific addresses within it.
+
+Allocating space for machine code also has complications.  Some operating systems forbid programs from having pages that are simultaneously executable and writable.  Compiling code requires pages to be writable in order to store instructions yet those instructions must then be executable.  On Mac/OS it is possible to mark pages with the `MAP_JIT` flag and then to switch the status between writable and executable.  On NetBSD and SELinux the same area is mapped at two separate addresses.
+
+The overall size of the heap is controlled by [heapsizing.h](https://github.com/polyml/polyml/blob/master/libpolyml/heapsizing.h) and [heapsizing.cpp](https://github.com/polyml/polyml/blob/master/libpolyml/heapsizing.cpp).  The heap sizing code adjusts the size of the heap to control the time spent in the garbage collector.
 
 ##### Garbage collection
 
@@ -129,6 +131,10 @@ pexport.cpp
 pexport.h
 savestate.cpp
 savestate.h
+
+modules.h
+
+modules.cpp
 
 ##### X-windows
 
